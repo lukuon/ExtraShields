@@ -86,12 +86,10 @@ dependencies {
     modImplementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
 
-    modImplementation("maven.modrinth:shieldlib:${property("deps.fabric_shield_lib")}")
     modImplementation("maven.modrinth:midnightlib:${property("deps.midnightlib")}")
     modImplementation("com.github.Chocohead:Fabric-ASM:v2.3")
     modImplementation("dev.architectury:architectury-fabric:${property("deps.architectury")}")
 
-    include("maven.modrinth:shieldlib:${property("deps.fabric_shield_lib")}")
     include("maven.modrinth:midnightlib:${property("deps.midnightlib")}")
     include("com.github.Chocohead:Fabric-ASM:v2.3")
     include("dev.architectury:architectury-fabric:${property("deps.architectury")}")

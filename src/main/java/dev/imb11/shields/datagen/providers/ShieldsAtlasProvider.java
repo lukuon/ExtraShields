@@ -8,7 +8,7 @@ import net.fabricmc.fabric.api.datagen.v1.provider.FabricCodecDataProvider;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.concurrent.CompletableFuture;
@@ -20,11 +20,11 @@ public class ShieldsAtlasProvider extends FabricCodecDataProvider<ShieldsAtlas> 
     }
 
     @Override
-    protected void configure(BiConsumer<ResourceLocation, ShieldsAtlas> biConsumer, HolderLookup.Provider provider) {
+    protected void configure(BiConsumer<Identifier, ShieldsAtlas> biConsumer, HolderLookup.Provider provider) {
         ArrayList<Material> materials = new ArrayList<>();
         ShieldsClient.REGISTERED_MATERIALS.values().forEach(materials::addAll);
         var shieldsAtlas = new ShieldsAtlas(materials.stream().map(material -> new ShieldsAtlas.Source("single", material.texture().toString())).toList());
-        biConsumer.accept(ResourceLocation.tryParse("blocks"), shieldsAtlas);
+        biConsumer.accept(Identifier.tryParse("blocks"), shieldsAtlas);
     }
 
     @Override

@@ -50,6 +50,26 @@ public class ShieldsEnchantmentEffects {
         }
     }
 
+    public static float getModifiedCooldown(ServerLevel level, LivingEntity player, ItemStack stack, float original) {
+        {
+            if (player != null) {
+                var enchantmentLookup = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+                // Check for bracing enchantment, each level decreases cooldown ticks by 10%.
+                if (stack != null) {
+                    var enchantment = enchantmentLookup.getOrThrow(ShieldsEnchantmentKeys.BRACING);
+                    int enchantmentLevel = stack.getEnchantments().getLevel(enchantment);
+
+                    if (enchantmentLevel > 0) {
+                        return (int) (original * (1 - (0.1 * enchantmentLevel)));
+                    }
+                }
+            }
+
+
+            return original;
+        }
+    }
+
     public static class Handlers {
         public static void handleLifebound(int enchantmentLevel, Player player, LivingEntity attacker) {
             // 1/4 chance, chance increases by 5% with each level

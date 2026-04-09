@@ -29,9 +29,10 @@ public abstract class ItemStackMixin {
             ItemStack oppositeStack = player.getItemInHand(opposite);
 
             if (oppositeStack.getItem() instanceof ShieldPatchKitItem kitItem) {
-                // Swap hands
-                kitItem.mixin$did_flip_priorities = true;
-                cir.setReturnValue(kitItem.use(level, player, opposite));
+                if (kitItem.canUse(player, opposite) != null) {
+                    // Use repair kit
+                    cir.setReturnValue(kitItem.use(level, player, opposite));
+                }
             }
         }
     }

@@ -9,7 +9,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
@@ -53,11 +53,11 @@ public class ShieldsLangProvider extends FabricLanguageProvider {
         Map<BannerShieldItemWrapper, String> shieldNameMap = ShieldsItems.SHIELD_ITEMS.stream()
                 .collect(Collectors.toMap(
                         shield -> shield,
-                        shield -> WordUtils.capitalize(shield.builtInRegistryHolder().key().location().getPath().replace("_", " "))
+                        shield -> WordUtils.capitalize(shield.builtInRegistryHolder().key().identifier().getPath().replace("_", " "))
                 ));
 
         for (Map.Entry<BannerShieldItemWrapper, String> bannerShieldItemWrapperStringEntry : shieldNameMap.entrySet()) {
-            String shieldID = bannerShieldItemWrapperStringEntry.getKey().builtInRegistryHolder().key().location().getPath();
+            String shieldID = bannerShieldItemWrapperStringEntry.getKey().builtInRegistryHolder().key().identifier().getPath();
             for (Map.Entry<DyeColor, String> dyeColorStringEntry : dyeNameMap.entrySet()) {
                 String dyeID = dyeColorStringEntry.getKey().getName();
                 translationBuilder.add("item.shields." + shieldID + "." + dyeID, dyeColorStringEntry.getValue() + " " + bannerShieldItemWrapperStringEntry.getValue());

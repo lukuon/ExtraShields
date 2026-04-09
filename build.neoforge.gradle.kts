@@ -100,11 +100,9 @@ neoForge {
 }
 
 dependencies {
-    implementation("maven.modrinth:shieldlib:${property("deps.fabric_shield_lib")}")
     implementation("maven.modrinth:midnightlib:${property("deps.midnightlib")}")
     implementation("dev.architectury:architectury-neoforge:${property("deps.architectury")}")
 
-    jarJar("maven.modrinth:shieldlib:${property("deps.fabric_shield_lib")}")
     jarJar("maven.modrinth:midnightlib:${property("deps.midnightlib")}")
     jarJar("dev.architectury:architectury-neoforge:${property("deps.architectury")}")
 

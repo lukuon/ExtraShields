@@ -21,8 +21,8 @@ stonecutter {
         fun match(version: String, vararg loaders: String) = loaders
                 .forEach { vers("$version-$it", version).buildscript = "build.$it.gradle.kts" }
 
-        match("1.21.8", "fabric", "neoforge")
+        match("1.21.11", "fabric", "neoforge")
 
-        vcsVersion = "1.21.8-fabric"
+        vcsVersion = "1.21.11-fabric"
     }
 }
