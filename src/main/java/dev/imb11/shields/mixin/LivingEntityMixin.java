@@ -7,7 +7,6 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -33,7 +32,9 @@ public class LivingEntityMixin {
     )
     private void triggerBlockEvent(ServerLevel level, DamageSource damageSource, float damageAmount, CallbackInfoReturnable<Float> cir) {
         LivingEntity self = (LivingEntity) (Object) this;
-        ShieldsEnchantmentEffects.eventShieldBlock(level, self, damageSource, damageAmount, InteractionHand.OFF_HAND, self.getItemBlockingWith());
+        ItemStack itemBlockingWith = self.getItemBlockingWith();
+        if (itemBlockingWith != null)
+            ShieldsEnchantmentEffects.eventShieldBlock(level, self, damageSource, itemBlockingWith);
     }
 
     @Inject(
@@ -54,8 +55,7 @@ public class LivingEntityMixin {
             float secondsToDisable = attacker.getSecondsToDisableBlocking();
 
             if (secondsToDisable > 0 && blocksAttacks != null) {
-                var damageAmount = 0; // not used
-                ShieldsEnchantmentEffects.eventShieldDisabled(level, attacker, self, isPlayer, InteractionHand.OFF_HAND, shield, damageAmount);
+                ShieldsEnchantmentEffects.eventShieldDisabled(level, attacker, self, shield);
 
                 HolderSet.Named<Item> holders = BuiltInRegistries.ITEM.get(ShieldsItemTags.CONVENTIONAL_SHIELDS).get();
                 secondsToDisable = ShieldsEnchantmentEffects.getModifiedCooldown(level, attacker, shield, secondsToDisable);

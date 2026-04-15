@@ -17,9 +17,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class ShieldsEnchantmentEffects {
-    public static void eventShieldBlock(ServerLevel serverLevel, LivingEntity livingEntity, DamageSource damageSource, float v, InteractionHand interactionHand, ItemStack shield) {
+    public static void eventShieldBlock(ServerLevel serverLevel, LivingEntity livingEntity, DamageSource damageSource, ItemStack shield) {
         if (shield.isEnchanted()) {
-            var enchantmentRegistry = livingEntity.level().registryAccess().getOrThrow(Registries.ENCHANTMENT).value();
+            var enchantmentRegistry = serverLevel.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 
             // Check for our enchantments.
             int evokeringLevel = EnchantmentHelper.getItemEnchantmentLevel(enchantmentRegistry.getOrThrow(ShieldsEnchantmentKeys.EVOKERING), shield);
@@ -34,9 +34,9 @@ public class ShieldsEnchantmentEffects {
         }
     }
 
-    public static void eventShieldDisabled(ServerLevel serverLevel, LivingEntity attacker, LivingEntity defender, boolean defenderIsPlayer, InteractionHand interactionHand, ItemStack shield, float v) {
+    public static void eventShieldDisabled(ServerLevel serverLevel, LivingEntity attacker, LivingEntity defender, ItemStack shield) {
         if (shield.isEnchanted()) {
-            var enchantmentRegistry = defender.level().registryAccess().getOrThrow(Registries.ENCHANTMENT).value();
+            var enchantmentRegistry = serverLevel.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
 
             int launchingLevel = EnchantmentHelper.getItemEnchantmentLevel(enchantmentRegistry.getOrThrow(ShieldsEnchantmentKeys.LAUNCHING), shield);
             if (launchingLevel > 0) {
@@ -72,56 +72,60 @@ public class ShieldsEnchantmentEffects {
 
     public static class Handlers {
         public static void handleLifebound(int enchantmentLevel, Player player, LivingEntity attacker) {
-            // 1/4 chance, chance increases by 5% with each level
-            int chance = 25 + (5 * enchantmentLevel);
-            if (player.level().random.nextInt(100) >= chance) {
-                return;
+            if (player.level() instanceof ServerLevel level) {
+                // 1/4 chance, chance increases by 5% with each level
+                int chance = 25 + (5 * enchantmentLevel);
+                if (level.getRandom().nextInt(100) >= chance) {
+                    return;
+                }
+
+                // 0.75 heart at lvl 1
+                // 1.25 hearts at lvl 2
+                float damage = 0.75f + (0.5f * (enchantmentLevel - 1));
+                player.heal(damage);
+
+                var registryLookup = level.registryAccess();
+                var magicDamageSource = new DamageSource(registryLookup.lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.MAGIC));
+                attacker.setLastHurtByPlayer(player, 100);
+                attacker.hurtServer(level, magicDamageSource, damage);
             }
-
-            // 0.75 heart at lvl 1
-            // 1.25 hearts at lvl 2
-            float damage = 0.75f + (0.5f * (enchantmentLevel - 1));
-            player.heal(damage);
-
-            var registryLookup = player.level().registryAccess();
-            var magicDamageSouce = new DamageSource(registryLookup.getOrThrow(Registries.DAMAGE_TYPE).value().getOrThrow(DamageTypes.MAGIC));
-            attacker.setLastHurtByPlayer(player, 100);
-            attacker.hurt(magicDamageSouce, damage);
         }
 
         public static void handleLaunching(int enchantmentLevel, LivingEntity player, ItemStack shield) {
-            // 20% chance of launching to actually happen, regardless of level
-            if (player.level().random.nextInt(100) >= 20) {
-                return;
-            }
-
-            for (int i = 0; i < enchantmentLevel + 1; i++) {
-                int radius = 2;
-
-                if (enchantmentLevel == 1) {
-                    radius = 4;
-                } else {
-                    radius = 2 + (enchantmentLevel - 1);
+            if (player.level() instanceof ServerLevel level) {
+                // 20% chance of launching to actually happen, regardless of level
+                if (level.getRandom().nextInt(100) >= 20) {
+                    return;
                 }
 
-                // Give all players around player resistance for 0.1s at 255 strength.
-                player.level().getEntities(player, player.getBoundingBox().inflate(radius), entity -> entity instanceof Player).forEach(entity -> {
-                    ((Player) entity).addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 2, 255));
-                    // Move them up into the air slightly as well so they get launched further.
-                    entity.move(MoverType.SELF, new Vec3(0, 0.5, 0));
-                });
+                for (int i = 0; i < enchantmentLevel + 1; i++) {
+                    int radius = 2;
 
-                player.level().explode(player, player.getX(), player.getY() + 0.5f, player.getZ(), 2, Level.ExplosionInteraction.NONE);
+                    if (enchantmentLevel == 1) {
+                        radius = 4;
+                    } else {
+                        radius = 2 + (enchantmentLevel - 1);
+                    }
+
+                    // Give all players around player resistance for 0.1s at 255 strength.
+                    level.getEntities(player, player.getBoundingBox().inflate(radius), entity -> entity instanceof Player).forEach(entity -> {
+                        ((Player) entity).addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 2, 255));
+                        // Move them up into the air slightly as well so they get launched further.
+                        entity.move(MoverType.SELF, new Vec3(0, 0.5, 0));
+                    });
+
+                    level.explode(player, player.getX(), player.getY() + 0.5f, player.getZ(), 2, Level.ExplosionInteraction.NONE);
+                }
+
+                // Damage the shield by 5 durability for each level
+                shield.hurtAndBreak(5 * enchantmentLevel, player, player.getEquipmentSlotForItem(shield));
             }
-
-            // Damage the shield by 5 durability for each level
-            shield.hurtAndBreak(5 * enchantmentLevel, player, player.getEquipmentSlotForItem(shield));
         }
 
         public static void handleEvokering(ServerLevel serverLevel, int enchantmentLevel, LivingEntity attacker, LivingEntity defender) {
             // 1/4 chance, chance increases by 5% with each level
             int chance = 25 + (5 * enchantmentLevel);
-            if (serverLevel.random.nextInt(100) >= chance) {
+            if (serverLevel.getRandom().nextInt(100) >= chance) {
                 return;
             }
 

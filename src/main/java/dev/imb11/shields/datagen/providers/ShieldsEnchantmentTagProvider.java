@@ -14,11 +14,11 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import java.util.concurrent.CompletableFuture;
 
 public class ShieldsEnchantmentTagProvider extends FabricTagProvider<Enchantment> {
-    public static final TagKey<Enchantment> EVOKERING_EXCLUSIVE_SET = TagKey.create(Registries.ENCHANTMENT, Identifier.tryParse("shields:evokering_exclusive_set"));
-    public static final TagKey<Enchantment> LAUNCHING_EXCLUSIVE_SET = TagKey.create(Registries.ENCHANTMENT, Identifier.tryParse("shields:launching_exclusive_set"));
-    public static final TagKey<Enchantment> LIFEBOUND_EXCLUSIVE_SET = TagKey.create(Registries.ENCHANTMENT, Identifier.tryParse("shields:lifebound_exclusive_set"));
-    public static final TagKey<Enchantment> MOMENTUM_EXCLUSIVE_SET = TagKey.create(Registries.ENCHANTMENT, Identifier.tryParse("shields:momentum_exclusive_set"));
-    public static final TagKey<Enchantment> BRACING_EXCLUSIVE_SET = TagKey.create(Registries.ENCHANTMENT, Identifier.tryParse("shields:bracing_exclusive_set"));
+    public static final TagKey<Enchantment> EVOKERING_EXCLUSIVE_SET = TagKey.create(Registries.ENCHANTMENT, Identifier.parse("shields:evokering_exclusive_set"));
+    public static final TagKey<Enchantment> LAUNCHING_EXCLUSIVE_SET = TagKey.create(Registries.ENCHANTMENT, Identifier.parse("shields:launching_exclusive_set"));
+    public static final TagKey<Enchantment> LIFEBOUND_EXCLUSIVE_SET = TagKey.create(Registries.ENCHANTMENT, Identifier.parse("shields:lifebound_exclusive_set"));
+    public static final TagKey<Enchantment> MOMENTUM_EXCLUSIVE_SET = TagKey.create(Registries.ENCHANTMENT, Identifier.parse("shields:momentum_exclusive_set"));
+    public static final TagKey<Enchantment> BRACING_EXCLUSIVE_SET = TagKey.create(Registries.ENCHANTMENT, Identifier.parse("shields:bracing_exclusive_set"));
 
     public ShieldsEnchantmentTagProvider(FabricDataOutput output, CompletableFuture<HolderLookup.Provider> registriesFuture) {
         super(output, Registries.ENCHANTMENT, registriesFuture);
